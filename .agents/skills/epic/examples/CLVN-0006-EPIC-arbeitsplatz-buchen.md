@@ -1,5 +1,5 @@
 ---
-Ticket-ID: CLVN-006
+Ticket-ID: CLVN-0006
 Type: Epic
 ---
 # Arbeitsplatz buchen
@@ -15,9 +15,9 @@ INNOQ-Mitarbeiter arbeiten überwiegend remote und besuchen das Büro nur etwa e
 
 ## User Stories
 
-- [CLVN-007](/docs/produkt/backlog/CLVN-007-STORY-arbeitsplatz-auswaehlen.md) Als INNOQ-Mitarbeiter möchte ich einen verfügbaren Arbeitsplatz auswählen und bestätigen, damit ich den für mich passenden Platz reservieren kann
-- [CLVN-008](/docs/produkt/backlog/CLVN-008-STORY-buchung-absenden.md) Als INNOQ-Mitarbeiter möchte ich meine Arbeitsplatzbuchung absenden, damit die Reservierung verbindlich wird
-- [CLVN-009](/docs/produkt/backlog/CLVN-009-STORY-buchungsbestaetigung.md) Als INNOQ-Mitarbeiter möchte ich eine Buchungsbestätigung erhalten, damit ich Gewissheit habe, dass mein Arbeitsplatz reserviert ist
+- [CLVN-0007](/docs/produkt/backlog/CLVN-0007-STORY-arbeitsplatz-auswaehlen.md) Als INNOQ-Mitarbeiter möchte ich einen verfügbaren Arbeitsplatz auswählen und bestätigen, damit ich den für mich passenden Platz reservieren kann
+- [CLVN-0008](/docs/produkt/backlog/CLVN-0008-STORY-buchung-absenden.md) Als INNOQ-Mitarbeiter möchte ich meine Arbeitsplatzbuchung absenden, damit die Reservierung verbindlich wird
+- [CLVN-0009](/docs/produkt/backlog/CLVN-0009-STORY-buchungsbestaetigung.md) Als INNOQ-Mitarbeiter möchte ich eine Buchungsbestätigung erhalten, damit ich Gewissheit habe, dass mein Arbeitsplatz reserviert ist
 
 ## Betroffene Personas
 

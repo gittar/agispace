@@ -2,15 +2,28 @@
 
 # Get the next sequential ticket number for CLVN project
 # Usage: ./scripts/get-next-ticket-number
+#
+# Scans the backlog for the CLVN-<NUMBER> pattern in BOTH filenames AND file
+# contents (e.g. the story references listed inside an epic). This ensures
+# numbers reserved by an epic's stories are not handed out again.
+
+BACKLOG_DIR="docs/produkt/backlog"
 
 # Get max ticket number (returns empty if no tickets exist)
-MAX_TICKET=$(find docs/produkt/backlog -name "CLVN-*" -exec basename {} \; | grep -o 'CLVN-[0-9]\+' | sed 's/CLVN-//' | sort -n | tail -1)
+MAX_TICKET=$(
+  {
+    # Ticket numbers from filenames
+    find "$BACKLOG_DIR" -name "CLVN-*" -exec basename {} \; 2>/dev/null
+    # Ticket numbers referenced inside files (e.g. user stories in epics)
+    grep -rho 'CLVN-[0-9]\+' "$BACKLOG_DIR" 2>/dev/null
+  } | grep -o 'CLVN-[0-9]\+' | sed 's/CLVN-//' | sort -n | tail -1
+)
 
-# If empty, start with 001, otherwise increment by 1
+# If empty, start with 0001, otherwise increment by 1
 if [ -z "$MAX_TICKET" ]; then
-  NEXT_TICKET="001"
+  NEXT_TICKET="0001"
 else
-  NEXT_TICKET=$(printf "%03d" $((10#$MAX_TICKET + 1)))
+  NEXT_TICKET=$(printf "%04d" $((10#$MAX_TICKET + 1)))
 fi
 
 echo "Next ticket number: CLVN-$NEXT_TICKET"

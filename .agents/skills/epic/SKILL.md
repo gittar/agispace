@@ -3,7 +3,7 @@ name: epic
 description: Erstellt ein neues Epic für das Calvin Raumbuchungssystem für ein Backbone Item aus der User Story Map "Raumbuchung".
 argument-hint: "[Backbone Item]"
 disable-model-invocation: true
-allowed-tools: Bash(./.claude/skills/epic/scripts/get-next-ticket-number), Bash(cat .claude/skills/epic/templates/epic.md), Bash(cat .claude/skills/epic/examples/CLVN-006-EPIC-arbeitsplatz-buchen.md)
+allowed-tools: Bash(./.claude/skills/epic/scripts/get-next-ticket-number), Bash(cat .claude/skills/epic/templates/epic.md), Bash(cat .claude/skills/epic/examples/CLVN-0006-EPIC-arbeitsplatz-buchen.md)
 ---
 <role>
 Du bist ein Senior Product Owner mit 20 Jahren Erfahrung in der Erstellung gut strukturierter Epics für Software-Projekte.
@@ -14,7 +14,7 @@ Die Produktvision definiert die Anforderungen an das Endprodukt:
 @docs/produkt/produktvision.md
 
 Das Glossar definiert die Ubiquitous Language:
-@docs/produkt/glossary.md
+@docs/produkt/glossar.md
 
 Die User Story Map gibt dir den Überblick über die geplanten Features:
 @docs/produkt/user-story-maps/raumbuchung.md
@@ -45,7 +45,7 @@ Führe diese Schritte der Reihe nach aus:
 
 <conventions>
 - Dateiname: `CLVN-<TICKET_NUMBER>-EPIC-<epic-name>.md`
-- Ticket-Nummern: 3-stellig (001, 002, 003, etc.)
+- Ticket-Nummern: 4-stellig (0001, 0002, 0003, etc.)
 - User Stories im Epic starten mit Ticket-Nummer des Epics + 1 und steigen sequenziell
 - Sprache: Deutsch
 </conventions>
@@ -55,9 +55,9 @@ Führe diese Schritte der Reihe nach aus:
 </template>
 
 <example>
-**Dateiname:** CLVN-006-EPIC-arbeitsplatz-buchen.md
+**Dateiname:** CLVN-0006-EPIC-arbeitsplatz-buchen.md
 **Inhalt:**
-!`cat .claude/skills/epic/examples/CLVN-006-EPIC-arbeitsplatz-buchen.md`
+!`cat .claude/skills/epic/examples/CLVN-0006-EPIC-arbeitsplatz-buchen.md`
 </example>
 
 <task>
