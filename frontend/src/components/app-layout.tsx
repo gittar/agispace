@@ -6,6 +6,7 @@ import {
   AvatarFallback,
 } from "@/components/ui/avatar"
 import { aktuellerNutzer } from "@/lib/mock-data"
+import { SkylineBackground } from "@/components/skyline-background"
 
 const navLinks = [
   { to: "/", label: "Räume finden", end: true },
@@ -14,7 +15,8 @@ const navLinks = [
 
 export function AppLayout() {
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="relative flex min-h-svh flex-col bg-background">
+      <SkylineBackground />
       <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4">
           <NavLink to="/" className="flex items-center gap-2 font-semibold">
@@ -55,7 +57,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
     </div>

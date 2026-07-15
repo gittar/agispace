@@ -25,6 +25,8 @@ import {
   standorte,
   getStandort,
   getVerfuegbareRaeume,
+  passtKapazitaet,
+  kapazitaetsFilter,
   zeitOptionen,
 } from "@/lib/mock-data"
 import { formatDatumKurz, formatDatumLang, toIsoDatum } from "@/lib/format"
@@ -37,6 +39,7 @@ const DEFAULTS = {
   datum: "2026-07-17",
   von: "09:00",
   bis: "10:00",
+  kapazitaet: "alle",
 }
 
 export function RaumsuchePage() {
@@ -47,18 +50,29 @@ export function RaumsuchePage() {
   const datum = params.get("datum") ?? DEFAULTS.datum
   const von = params.get("von") ?? DEFAULTS.von
   const bis = params.get("bis") ?? DEFAULTS.bis
+  const kapazitaet = params.get("kapazitaet") ?? DEFAULTS.kapazitaet
 
   const zeitraumUngueltig = von >= bis
 
-  function update(next: Partial<{ standort: string; datum: string; von: string; bis: string }>) {
-    const merged = { standort: standortId, datum, von, bis, ...next }
+  function update(
+    next: Partial<{
+      standort: string
+      datum: string
+      von: string
+      bis: string
+      kapazitaet: string
+    }>,
+  ) {
+    const merged = { standort: standortId, datum, von, bis, kapazitaet, ...next }
     setParams(merged, { replace: true })
   }
 
   const standort = getStandort(standortId)
   const raeume = zeitraumUngueltig
     ? []
-    : getVerfuegbareRaeume(standortId, datum, von, bis)
+    : getVerfuegbareRaeume(standortId, datum, von, bis).filter((r) =>
+        passtKapazitaet(r.kapazitaet, kapazitaet),
+      )
 
   const standorteDe = standorte.filter((s) => s.land === "DE")
   const standorteCh = standorte.filter((s) => s.land === "CH")
@@ -74,7 +88,7 @@ export function RaumsuchePage() {
 
       {/* Suchleiste */}
       <Card>
-        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {/* Standort */}
           <div className="space-y-1.5">
             <Label>Standort</Label>
@@ -158,6 +172,31 @@ export function RaumsuchePage() {
                 {zeitOptionen.map((z) => (
                   <SelectItem key={z} value={z}>
                     {z}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Kapazität */}
+          <div className="space-y-1.5">
+            <Label>Kapazität</Label>
+            <Select
+              value={kapazitaet}
+              onValueChange={(v) => v && update({ kapazitaet: v })}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {() =>
+                    kapazitaetsFilter.find((k) => k.value === kapazitaet)?.label ??
+                    "Alle Größen"
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {kapazitaetsFilter.map((k) => (
+                  <SelectItem key={k.value} value={k.value}>
+                    {k.label}
                   </SelectItem>
                 ))}
               </SelectContent>

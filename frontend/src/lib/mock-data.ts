@@ -203,6 +203,36 @@ export function addBuchung(neu: Omit<Raumbuchung, "id" | "eigene" | "gebuchtVon"
   return buchung
 }
 
+// --- Kapazitäts-Filter ------------------------------------------------------
+// Auswahl-Optionen für den Kapazitätsfilter der Raumsuche.
+// Die Bänder sind lückenlos, sodass jede Raumgröße genau einem Band zugeordnet wird.
+
+export const kapazitaetsFilter = [
+  { value: "alle", label: "Alle Größen" },
+  { value: "2", label: "2 Personen" },
+  { value: "4", label: "4 Personen" },
+  { value: "8-10", label: "8–10 Personen" },
+  { value: "12+", label: "12+ Personen" },
+] as const
+
+export type KapazitaetsFilter = (typeof kapazitaetsFilter)[number]["value"]
+
+/** Prüft, ob eine Raumkapazität zum gewählten Filter-Band passt. */
+export function passtKapazitaet(kapazitaet: number, filter: string): boolean {
+  switch (filter) {
+    case "2":
+      return kapazitaet <= 3
+    case "4":
+      return kapazitaet >= 4 && kapazitaet <= 7
+    case "8-10":
+      return kapazitaet >= 8 && kapazitaet <= 11
+    case "12+":
+      return kapazitaet >= 12
+    default:
+      return true
+  }
+}
+
 // Auswahl-Optionen für Zeit-Dropdowns (Viertelstunden-Raster 07:00–20:00)
 export const zeitOptionen: string[] = (() => {
   const slots: string[] = []

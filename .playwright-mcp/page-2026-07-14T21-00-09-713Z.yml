@@ -1,0 +1,73 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "Calvin" [ref=e6] [cursor=pointer]:
+          - /url: /
+        - navigation [ref=e10]:
+          - link "Räume finden" [ref=e11] [cursor=pointer]:
+            - /url: /
+          - link "Meine Buchungen" [ref=e12] [cursor=pointer]:
+            - /url: /meine-buchungen
+        - generic [ref=e13]:
+          - generic [ref=e14]: Alex Berger
+          - generic [ref=e15]: AB
+    - main [ref=e17]:
+      - generic [ref=e18]:
+        - generic [ref=e19]:
+          - heading "Räume finden" [level=1] [ref=e20]
+          - paragraph [ref=e21]: Standort, Datum und Zeitraum wählen, um verfügbare Konferenzräume zu sehen.
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - generic [ref=e25]: Standort
+            - combobox [ref=e26]:
+              - generic [ref=e27]: Köln
+              - img: ▼
+            - textbox [ref=e28]: koeln
+          - generic [ref=e29]:
+            - generic [ref=e30]: Datum
+            - button "17.07.2026" [ref=e31]
+          - generic [ref=e32]:
+            - generic [ref=e33]: Von
+            - combobox [ref=e34]:
+              - generic [ref=e35]: 09:00
+              - img: ▼
+            - textbox [ref=e36]: 09:00
+          - generic [ref=e37]:
+            - generic [ref=e38]: Bis
+            - combobox [ref=e39]:
+              - generic [ref=e40]: 10:00
+              - img: ▼
+            - textbox [ref=e41]: 10:00
+        - paragraph [ref=e42]: 3 verfügbare Räume in Köln · Freitag, 17. Juli 2026 · 09:00–10:00 Uhr
+        - generic [ref=e43]:
+          - generic [ref=e44]:
+            - generic [ref=e45]:
+              - generic [ref=e46]:
+                - generic [ref=e47]: Rheinblick
+                - generic [ref=e48]: Verfügbar
+              - generic [ref=e50]: 8 Personen
+            - generic [ref=e57]:
+              - generic [ref=e58]: Beamer
+              - generic [ref=e59]: Whiteboard
+              - generic [ref=e60]: Videokonferenz
+            - button "Buchen" [ref=e62]
+          - generic [ref=e63]:
+            - generic [ref=e64]:
+              - generic [ref=e65]:
+                - generic [ref=e66]: Domblick
+                - generic [ref=e67]: Verfügbar
+              - generic [ref=e69]: 4 Personen
+            - generic [ref=e76]:
+              - generic [ref=e77]: TV-Bildschirm
+              - generic [ref=e78]: Videokonferenz
+            - button "Buchen" [ref=e80]
+          - generic [ref=e81]:
+            - generic [ref=e82]:
+              - generic [ref=e83]:
+                - generic [ref=e84]: Veedel
+                - generic [ref=e85]: Verfügbar
+              - generic [ref=e87]: 2 Personen
+            - generic [ref=e93]: TV-Bildschirm
+            - button "Buchen" [ref=e97]
+  - region "Notifications alt+T"
