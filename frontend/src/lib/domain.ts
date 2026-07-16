@@ -27,6 +27,60 @@ export interface Konferenzraum {
   ausstattung: Ausstattung[]
 }
 
+/**
+ * Aufeinander aufbauende Catering-Stufen einer Raumbuchung (CLVN-028).
+ * Pro Buchung ist genau eine Stufe wählbar – oder keine (`null`).
+ */
+export type CateringStufe = "GETRAENKE" | "SNACKS" | "VERPFLEGUNG"
+
+/** Beschreibung einer Catering-Stufe für die Anzeige und Auswahl. */
+export interface CateringStufeInfo {
+  stufe: CateringStufe
+  /** Kurzbezeichnung, z.B. für Badges und Tabellen. */
+  label: string
+  /** Was diese Stufe zusätzlich zur vorherigen enthält. */
+  zusatz: string
+  /** Vollständige Bestandteile dieser Stufe (inkl. vorheriger Stufen). */
+  bestandteile: string[]
+}
+
+/**
+ * Die drei Catering-Stufen in aufsteigender Reihenfolge (CLVN-029 → 031).
+ * Jede Stufe schließt die Bestandteile der vorherigen Stufen mit ein.
+ */
+export const cateringStufen: readonly CateringStufeInfo[] = [
+  {
+    stufe: "GETRAENKE",
+    label: "Getränke",
+    zusatz: "Kalte und warme Getränke",
+    bestandteile: ["Kalte Getränke", "Warme Getränke"],
+  },
+  {
+    stufe: "SNACKS",
+    label: "Getränke & Snacks",
+    zusatz: "Zusätzlich Kekse und Obstschälchen",
+    bestandteile: ["Kalte Getränke", "Warme Getränke", "Kekse", "Obstschälchen"],
+  },
+  {
+    stufe: "VERPFLEGUNG",
+    label: "Getränke & Verpflegung",
+    zusatz: "Zusätzlich diverse Kuchen und Wraps",
+    bestandteile: [
+      "Kalte Getränke",
+      "Warme Getränke",
+      "Kekse",
+      "Obstschälchen",
+      "Diverse Kuchen",
+      "Wraps",
+    ],
+  },
+] as const
+
+/** Liefert die Info zu einer Catering-Stufe (oder undefined bei null). */
+export function cateringInfo(stufe: CateringStufe | null | undefined): CateringStufeInfo | undefined {
+  return stufe ? cateringStufen.find((s) => s.stufe === stufe) : undefined
+}
+
 export interface Raumbuchung {
   id: string
   raumId: string
@@ -38,6 +92,8 @@ export interface Raumbuchung {
   bisZeit: string
   titel: string
   gebuchtVon: string
+  /** Gewählte Catering-Stufe oder null = kein Catering (CLVN-028). */
+  catering: CateringStufe | null
   /** true = eigene Buchung des aktuellen Nutzers */
   eigene: boolean
 }

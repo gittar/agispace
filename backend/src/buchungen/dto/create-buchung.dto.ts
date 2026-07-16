@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { CateringStufe } from '@prisma/client';
 import {
+  IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -54,4 +56,16 @@ export class CreateBuchungDto {
   @IsString()
   @MaxLength(1000)
   notiz?: string;
+
+  @ApiPropertyOptional({
+    enum: CateringStufe,
+    example: CateringStufe.GETRAENKE,
+    description:
+      'Optionale Catering-Stufe (CLVN-028). Genau eine Stufe oder keine: ' +
+      'GETRAENKE (kalte/warme Getränke), SNACKS (zusätzlich Kekse und Obstschälchen), ' +
+      'VERPFLEGUNG (zusätzlich diverse Kuchen und Wraps).',
+  })
+  @IsOptional()
+  @IsEnum(CateringStufe)
+  catering?: CateringStufe;
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom"
 import { toast } from "sonner"
-import { ArrowLeft, CalendarDays, Clock, Info } from "lucide-react"
+import { ArrowLeft, CalendarDays, Check, Clock, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -23,11 +23,14 @@ import {
 import { AusstattungBadges, Kapazitaet, VerfuegbarBadge } from "@/components/raum-bits"
 import { addBuchung, getBelegung, getRaum, ApiError, type RaumDetail } from "@/lib/api"
 import {
+  cateringStufen,
   istVerfuegbar,
   zeitOptionen,
   type Belegung,
+  type CateringStufe,
 } from "@/lib/domain"
 import { formatDatumLang } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 const DEFAULTS = { datum: "2026-07-17", von: "09:00", bis: "10:00" }
 
@@ -45,6 +48,8 @@ export function RaumDetailsPage() {
   const [von, setVon] = useState(params.get("von") ?? DEFAULTS.von)
   const [bis, setBis] = useState(params.get("bis") ?? DEFAULTS.bis)
   const [titel, setTitel] = useState("")
+  // Genau eine Catering-Stufe oder null = kein Catering (CLVN-028).
+  const [catering, setCatering] = useState<CateringStufe | null>(null)
   const [sendet, setSendet] = useState(false)
 
   useEffect(() => {
@@ -78,6 +83,7 @@ export function RaumDetailsPage() {
         vonZeit: von,
         bisZeit: bis,
         titel: titel.trim(),
+        catering,
       })
       navigate(`/buchung/${buchung.id}`)
     } catch (error) {
@@ -237,6 +243,30 @@ export function RaumDetailsPage() {
               />
             </div>
 
+            <Separator />
+
+            {/* Catering-Auswahl (CLVN-028): genau eine Stufe oder keine */}
+            <div className="space-y-2">
+              <Label>Catering (optional)</Label>
+              <div className="space-y-1.5">
+                <CateringOption
+                  aktiv={catering === null}
+                  titel="Kein Catering"
+                  beschreibung="Nur der Raum, ohne Verpflegung"
+                  onSelect={() => setCatering(null)}
+                />
+                {cateringStufen.map((s) => (
+                  <CateringOption
+                    key={s.stufe}
+                    aktiv={catering === s.stufe}
+                    titel={s.label}
+                    beschreibung={s.zusatz}
+                    onSelect={() => setCatering(s.stufe)}
+                  />
+                ))}
+              </div>
+            </div>
+
             <Button className="w-full" disabled={!kannBuchen} onClick={absenden}>
               {sendet ? "Wird gebucht …" : "Buchung absenden"}
             </Button>
@@ -249,5 +279,36 @@ export function RaumDetailsPage() {
         </Card>
       </div>
     </div>
+  )
+}
+
+/** Eine auswählbare Catering-Option im Buchungsformular (CLVN-028). */
+function CateringOption({
+  aktiv,
+  titel,
+  beschreibung,
+  onSelect,
+}: {
+  aktiv: boolean
+  titel: string
+  beschreibung: string
+  onSelect: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={aktiv}
+      onClick={onSelect}
+      className={cn(
+        "flex w-full items-start justify-between gap-3 rounded-md border px-3 py-2 text-left transition-colors",
+        aktiv ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+      )}
+    >
+      <span className="space-y-0.5">
+        <span className="block text-sm font-medium">{titel}</span>
+        <span className="block text-xs text-muted-foreground">{beschreibung}</span>
+      </span>
+      {aktiv && <Check className="mt-0.5 size-4 shrink-0 text-primary" />}
+    </button>
   )
 }

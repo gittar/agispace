@@ -3,7 +3,7 @@
  * Übernimmt die realistischen Mock-Daten des Frontend-Prototyps
  * (Standorte, Konferenzräume, bestehende Buchungen).
  */
-import { PrismaClient, Land } from '@prisma/client';
+import { PrismaClient, Land, CateringStufe } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -181,6 +181,7 @@ const buchungen: {
   bisZeit: string;
   titel: string;
   gebuchtVon: string;
+  catering?: CateringStufe;
 }[] = [
   {
     id: 'b-1001',
@@ -199,6 +200,7 @@ const buchungen: {
     bisZeit: '15:30',
     titel: 'Kunden-Call ACME',
     gebuchtVon: 'Jonas Feld',
+    catering: 'GETRAENKE',
   },
   {
     id: 'b-1003',
@@ -208,6 +210,7 @@ const buchungen: {
     bisZeit: '17:00',
     titel: 'Team-Offsite',
     gebuchtVon: 'Petra Kim',
+    catering: 'VERPFLEGUNG',
   },
   {
     id: 'b-1004',
@@ -226,6 +229,7 @@ const buchungen: {
     bisZeit: '17:00',
     titel: 'Team-Sync Beratung',
     gebuchtVon: 'Alex Berger',
+    catering: 'GETRAENKE',
   },
   {
     id: 'b-2002',
@@ -235,6 +239,7 @@ const buchungen: {
     bisZeit: '15:00',
     titel: 'Kundenworkshop Vorbereitung',
     gebuchtVon: 'Alex Berger',
+    catering: 'VERPFLEGUNG',
   },
   {
     id: 'b-2003',
@@ -253,6 +258,7 @@ const buchungen: {
     bisZeit: '14:00',
     titel: 'Retrospektive',
     gebuchtVon: 'Alex Berger',
+    catering: 'SNACKS',
   },
 ];
 
@@ -279,6 +285,7 @@ async function main() {
         bisZeit: b.bisZeit,
         titel: b.titel,
         gebuchtVon: b.gebuchtVon,
+        catering: b.catering ?? null,
         startsAt: toZeitpunkt(b.datum, b.vonZeit),
         endsAt: toZeitpunkt(b.datum, b.bisZeit),
       },

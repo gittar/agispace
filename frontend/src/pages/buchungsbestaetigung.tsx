@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
-import { CheckCircle2, CalendarDays, Clock, MapPin, Tag } from "lucide-react"
+import { CheckCircle2, CalendarDays, Clock, MapPin, Tag, UtensilsCrossed } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { getBuchung, type BuchungDetail } from "@/lib/api"
+import { cateringInfo } from "@/lib/domain"
 import { formatDatumLang } from "@/lib/format"
 
 export function BuchungsbestaetigungPage() {
@@ -79,6 +80,25 @@ export function BuchungsbestaetigungPage() {
               <dt className="sr-only">Zeitraum</dt>
               <dd className="tabular-nums">
                 {buchung.vonZeit}–{buchung.bisZeit} Uhr
+              </dd>
+            </div>
+            <div className="flex items-start gap-3">
+              <UtensilsCrossed className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+              <dt className="sr-only">Catering</dt>
+              <dd>
+                {(() => {
+                  const info = cateringInfo(buchung.catering)
+                  return info ? (
+                    <span className="space-y-0.5">
+                      <span className="block font-medium">{info.label}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {info.bestandteile.join(" · ")}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">Kein Catering</span>
+                  )
+                })()}
               </dd>
             </div>
           </dl>

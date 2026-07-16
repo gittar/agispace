@@ -6,11 +6,12 @@ import {
   Video,
   Phone,
   Users,
+  UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { type Ausstattung } from "@/lib/domain"
+import { cateringInfo, type Ausstattung, type CateringStufe } from "@/lib/domain"
 
 const ausstattungIcon: Record<Ausstattung, LucideIcon> = {
   Beamer: Projector,
@@ -45,6 +46,23 @@ export function Kapazitaet({ anzahl, className }: { anzahl: number; className?: 
       <Users className="size-4" />
       {anzahl} {anzahl === 1 ? "Person" : "Personen"}
     </span>
+  )
+}
+
+/**
+ * Zeigt die gewählte Catering-Stufe einer Buchung als Badge (CLVN-028).
+ * Bei fehlendem Catering wird ein dezenter "Kein Catering"-Hinweis gezeigt.
+ */
+export function CateringBadge({ catering }: { catering: CateringStufe | null | undefined }) {
+  const info = cateringInfo(catering)
+  if (!info) {
+    return <span className="text-sm text-muted-foreground">Kein Catering</span>
+  }
+  return (
+    <Badge variant="secondary" className="gap-1 font-normal">
+      <UtensilsCrossed className="size-3" />
+      {info.label}
+    </Badge>
   )
 }
 

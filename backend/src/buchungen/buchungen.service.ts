@@ -41,6 +41,7 @@ export class BuchungenService {
           titel: dto.titel,
           gebuchtVon: dto.gebuchtVon,
           notiz: dto.notiz ?? null,
+          catering: dto.catering ?? null,
           startsAt,
           endsAt,
         },
@@ -96,6 +97,8 @@ export class BuchungenService {
           titel: dto.titel ?? bestehend.titel,
           gebuchtVon: dto.gebuchtVon ?? bestehend.gebuchtVon,
           notiz: dto.notiz === undefined ? bestehend.notiz : dto.notiz,
+          catering:
+            dto.catering === undefined ? bestehend.catering : dto.catering,
           startsAt,
           endsAt,
         },

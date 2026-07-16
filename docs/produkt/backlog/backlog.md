@@ -6,6 +6,10 @@
 - [CLVN-019 Raumbuchung absenden](CLVN-019-STORY-raumbuchung-absenden.md)
 - [CLVN-020 Buchungsbestätigung erhalten](CLVN-020-STORY-buchungsbestaetigung-erhalten.md)
 - [CLVN-023 Buchungsübersicht anzeigen](CLVN-023-STORY-buchungsuebersicht-anzeigen.md)
+- [CLVN-028 Catering buchen (Epic)](CLVN-028-EPIC-catering-buchen.md)
+  - [CLVN-029 Getränke-Catering wählen](CLVN-029-STORY-getraenke-catering-waehlen.md)
+  - [CLVN-030 Snack-Catering wählen](CLVN-030-STORY-snack-catering-waehlen.md)
+  - [CLVN-031 Verpflegungs-Catering wählen](CLVN-031-STORY-verpflegung-catering-waehlen.md)
 
 ## Backlog
 

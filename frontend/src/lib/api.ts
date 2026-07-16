@@ -5,6 +5,7 @@
 import {
   aktuellerNutzer,
   type Belegung,
+  type CateringStufe,
   type Konferenzraum,
   type Raumbuchung,
   type Standort,
@@ -38,6 +39,7 @@ export interface BuchungDetail {
   titel: string
   gebuchtVon: string
   notiz: string | null
+  catering: CateringStufe | null
   raum: RaumDetail
 }
 
@@ -121,6 +123,8 @@ export async function addBuchung(neu: {
   vonZeit: string
   bisZeit: string
   titel: string
+  /** Gewählte Catering-Stufe oder null = kein Catering (CLVN-028). */
+  catering?: CateringStufe | null
 }): Promise<Raumbuchung> {
   const buchung = await request<Omit<Raumbuchung, "eigene">>("/buchungen", {
     method: "POST",

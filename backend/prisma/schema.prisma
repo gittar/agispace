@@ -16,6 +16,17 @@ enum Land {
   CH
 }
 
+/// Aufeinander aufbauende Catering-Stufen für eine Raumbuchung (CLVN-028).
+/// Pro Buchung ist genau eine Stufe wählbar (oder keine).
+enum CateringStufe {
+  /// Stufe 1: kalte und warme Getränke (CLVN-029)
+  GETRAENKE
+  /// Stufe 2: zusätzlich Kekse und Obstschälchen (CLVN-030)
+  SNACKS
+  /// Stufe 3: zusätzlich diverse Kuchen und Wraps (CLVN-031)
+  VERPFLEGUNG
+}
+
 /// Einer der acht INNOQ-Bürostandorte.
 model Standort {
   id     String @id
@@ -58,6 +69,8 @@ model Raumbuchung {
   titel      String
   gebuchtVon String
   notiz      String?
+  /// Optionale Catering-Stufe der Buchung (CLVN-028). null = kein Catering.
+  catering   CateringStufe?
   startsAt   DateTime
   endsAt     DateTime
   createdAt  DateTime      @default(now())

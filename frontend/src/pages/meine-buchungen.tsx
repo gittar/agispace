@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/table"
 import { getMeineBuchungen, getRaeume, getStandorte } from "@/lib/api"
 import type { Konferenzraum, Raumbuchung, Standort } from "@/lib/domain"
+import { CateringBadge } from "@/components/raum-bits"
 import { formatDatumKurz } from "@/lib/format"
 
 export function MeineBuchungenPage() {
@@ -76,6 +77,7 @@ export function MeineBuchungenPage() {
                   <TableHead>Zeit</TableHead>
                   <TableHead>Raum</TableHead>
                   <TableHead>Meetingtitel</TableHead>
+                  <TableHead>Catering</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -98,6 +100,9 @@ export function MeineBuchungenPage() {
                         </span>
                       </TableCell>
                       <TableCell>{b.titel}</TableCell>
+                      <TableCell>
+                        <CateringBadge catering={b.catering} />
+                      </TableCell>
                     </TableRow>
                   )
                 })}
