@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import type { Ausstattung } from "@/lib/mock-data"
+import { type Ausstattung } from "@/lib/domain"
 
 const ausstattungIcon: Record<Ausstattung, LucideIcon> = {
   Beamer: Projector,

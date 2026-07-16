@@ -1,0 +1,67 @@
+// Prisma-Schema für den Calvin Booking Service.
+// Begriffe gemäß Glossar (Standort, Konferenzraum, Raumbuchung, Ausstattung).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Land eines Standorts (INNOQ betreibt Standorte in DE und CH).
+enum Land {
+  DE
+  CH
+}
+
+/// Einer der acht INNOQ-Bürostandorte.
+model Standort {
+  id     String @id
+  name   String
+  land   Land
+  raeume Konferenzraum[]
+
+  @@map("standort")
+}
+
+/// Buchbarer Konferenzraum an einem Standort.
+model Konferenzraum {
+  id          String        @id
+  name        String
+  kapazitaet  Int
+  /// Ausstattungsmerkmale, z.B. ["Beamer", "Whiteboard"].
+  ausstattung String[]
+  standort    Standort      @relation(fields: [standortId], references: [id])
+  standortId  String
+  buchungen   Raumbuchung[]
+
+  @@index([standortId])
+  @@map("konferenzraum")
+}
+
+/// Reservierung eines Konferenzraums für einen Zeitraum.
+/// `startsAt`/`endsAt` sind die kanonischen Zeitpunkte für den
+/// Doppelbuchungsschutz (Exclusion-Constraint, siehe Migration).
+/// `datum`/`vonZeit`/`bisZeit` spiegeln das API-Format des Frontends.
+model Raumbuchung {
+  id         String        @id @default(cuid())
+  raum       Konferenzraum @relation(fields: [raumId], references: [id])
+  raumId     String
+  /// ISO-Datum "YYYY-MM-DD"
+  datum      String
+  /// Startzeit "HH:MM"
+  vonZeit    String
+  /// Endzeit "HH:MM"
+  bisZeit    String
+  titel      String
+  gebuchtVon String
+  notiz      String?
+  startsAt   DateTime
+  endsAt     DateTime
+  createdAt  DateTime      @default(now())
+
+  @@index([raumId, datum])
+  @@map("raumbuchung")
+}

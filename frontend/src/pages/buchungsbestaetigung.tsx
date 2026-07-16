@@ -1,18 +1,34 @@
+import { useEffect, useState } from "react"
 import { useParams, Link } from "react-router-dom"
 import { CheckCircle2, CalendarDays, Clock, MapPin, Tag } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { getBuchung, getRaum, getStandort } from "@/lib/mock-data"
+import { getBuchung, type BuchungDetail } from "@/lib/api"
 import { formatDatumLang } from "@/lib/format"
 
 export function BuchungsbestaetigungPage() {
   const { buchungId } = useParams()
-  const buchung = buchungId ? getBuchung(buchungId) : undefined
-  const raum = buchung ? getRaum(buchung.raumId) : undefined
-  const standort = raum ? getStandort(raum.standortId) : undefined
+  const [buchung, setBuchung] = useState<BuchungDetail | null>(null)
+  const [status, setStatus] = useState<"laden" | "fehler" | "fertig">("laden")
 
-  if (!buchung || !raum) {
+  useEffect(() => {
+    if (!buchungId) return
+    let aktiv = true
+    setStatus("laden")
+    getBuchung(buchungId)
+      .then((b) => aktiv && (setBuchung(b), setStatus("fertig")))
+      .catch(() => aktiv && setStatus("fehler"))
+    return () => {
+      aktiv = false
+    }
+  }, [buchungId])
+
+  if (status === "laden") {
+    return <p className="text-muted-foreground">Buchung wird geladen …</p>
+  }
+
+  if (status === "fehler" || !buchung) {
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">Diese Buchung wurde nicht gefunden.</p>
@@ -50,7 +66,7 @@ export function BuchungsbestaetigungPage() {
               <MapPin className="size-4 shrink-0 text-muted-foreground" />
               <dt className="sr-only">Raum</dt>
               <dd>
-                {raum.name} · {standort?.name}
+                {buchung.raum.name} · {buchung.raum.standort?.name}
               </dd>
             </div>
             <div className="flex items-center gap-3">

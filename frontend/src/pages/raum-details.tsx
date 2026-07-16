@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom"
+import { toast } from "sonner"
 import { ArrowLeft, CalendarDays, Clock, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
@@ -20,14 +21,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { AusstattungBadges, Kapazitaet, VerfuegbarBadge } from "@/components/raum-bits"
+import { addBuchung, getBelegung, getRaum, ApiError, type RaumDetail } from "@/lib/api"
 import {
-  getRaum,
-  getStandort,
-  getBelegteZeitfenster,
   istVerfuegbar,
-  addBuchung,
   zeitOptionen,
-} from "@/lib/mock-data"
+  type Belegung,
+} from "@/lib/domain"
 import { formatDatumLang } from "@/lib/format"
 
 const DEFAULTS = { datum: "2026-07-17", von: "09:00", bis: "10:00" }
@@ -37,14 +36,67 @@ export function RaumDetailsPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
 
-  const raum = raumId ? getRaum(raumId) : undefined
   const datum = params.get("datum") ?? DEFAULTS.datum
+
+  const [raum, setRaum] = useState<RaumDetail | null>(null)
+  const [belegt, setBelegt] = useState<Belegung[]>([])
+  const [status, setStatus] = useState<"laden" | "fehler" | "fertig">("laden")
 
   const [von, setVon] = useState(params.get("von") ?? DEFAULTS.von)
   const [bis, setBis] = useState(params.get("bis") ?? DEFAULTS.bis)
   const [titel, setTitel] = useState("")
+  const [sendet, setSendet] = useState(false)
 
-  if (!raum) {
+  useEffect(() => {
+    if (!raumId) return
+    let aktiv = true
+    setStatus("laden")
+    Promise.all([getRaum(raumId), getBelegung(raumId, datum)])
+      .then(([r, b]) => {
+        if (!aktiv) return
+        setRaum(r)
+        setBelegt(b)
+        setStatus("fertig")
+      })
+      .catch(() => aktiv && setStatus("fehler"))
+    return () => {
+      aktiv = false
+    }
+  }, [raumId, datum])
+
+  const zeitraumUngueltig = von >= bis
+  const verfuegbar = !zeitraumUngueltig && istVerfuegbar(belegt, von, bis)
+  const kannBuchen = verfuegbar && titel.trim().length > 0 && !sendet
+
+  async function absenden() {
+    if (!kannBuchen || !raum) return
+    setSendet(true)
+    try {
+      const buchung = await addBuchung({
+        raumId: raum.id,
+        datum,
+        vonZeit: von,
+        bisZeit: bis,
+        titel: titel.trim(),
+      })
+      navigate(`/buchung/${buchung.id}`)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        toast.error("Der Raum ist in diesem Zeitraum bereits belegt.")
+        // Belegung neu laden, damit die Anzeige den Konflikt widerspiegelt.
+        if (raumId) getBelegung(raumId, datum).then(setBelegt).catch(() => {})
+      } else {
+        toast.error("Die Buchung konnte nicht angelegt werden. Bitte erneut versuchen.")
+      }
+      setSendet(false)
+    }
+  }
+
+  if (status === "laden") {
+    return <p className="text-muted-foreground">Raum wird geladen …</p>
+  }
+
+  if (status === "fehler" || !raum) {
     return (
       <div className="space-y-4">
         <p className="text-muted-foreground">Dieser Konferenzraum wurde nicht gefunden.</p>
@@ -56,17 +108,7 @@ export function RaumDetailsPage() {
     )
   }
 
-  const standort = getStandort(raum.standortId)
-  const belegt = getBelegteZeitfenster(raum.id, datum)
-  const zeitraumUngueltig = von >= bis
-  const verfuegbar = !zeitraumUngueltig && istVerfuegbar(raum.id, datum, von, bis)
-  const kannBuchen = verfuegbar && titel.trim().length > 0
-
-  function absenden() {
-    if (!kannBuchen || !raum) return
-    const buchung = addBuchung({ raumId: raum.id, datum, vonZeit: von, bisZeit: bis, titel: titel.trim() })
-    navigate(`/buchung/${buchung.id}`)
-  }
+  const standort = raum.standort
 
   return (
     <div className="space-y-6">
@@ -196,7 +238,7 @@ export function RaumDetailsPage() {
             </div>
 
             <Button className="w-full" disabled={!kannBuchen} onClick={absenden}>
-              Buchung absenden
+              {sendet ? "Wird gebucht …" : "Buchung absenden"}
             </Button>
             {!verfuegbar && !zeitraumUngueltig && (
               <p className="text-center text-xs text-muted-foreground">

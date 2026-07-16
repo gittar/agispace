@@ -5,7 +5,7 @@ import {
   Avatar,
   AvatarFallback,
 } from "@/components/ui/avatar"
-import { aktuellerNutzer } from "@/lib/mock-data"
+import { aktuellerNutzer } from "@/lib/domain"
 import { SkylineBackground } from "@/components/skyline-background"
 
 const navLinks = [

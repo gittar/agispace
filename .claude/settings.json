@@ -4,7 +4,20 @@
         "commit": "",
         "pr": ""
     },
-    "hooks": {},
+    "hooks": {
+        "PostToolUse": [
+            {
+                "matcher": "Write|Edit",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "statusMessage": "Prettier (Backend) …",
+                        "command": "jq -r '.tool_input.file_path // .tool_response.filePath // empty' | { read -r f; [ -z \"$f\" ] && exit 0; case \"$f\" in */backend/*) \"${CLAUDE_PROJECT_DIR:-/workspaces/agentic-se-26-29-deka}/backend/node_modules/.bin/prettier\" --write --ignore-unknown \"$f\" ;; esac; } 2>/dev/null || true"
+                    }
+                ]
+            }
+        ]
+    },
     "enableAllProjectMcpServers": true,
     "enabledMcpjsonServers": [
         "context7",

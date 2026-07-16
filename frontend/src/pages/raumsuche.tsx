@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { useSearchParams, useNavigate } from "react-router-dom"
 import { CalendarIcon, ArrowRight, SearchX } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -21,19 +22,19 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
 import { AusstattungBadges, Kapazitaet, VerfuegbarBadge } from "@/components/raum-bits"
+import { getStandorte, getVerfuegbareRaeume } from "@/lib/api"
 import {
-  standorte,
-  getStandort,
-  getVerfuegbareRaeume,
   passtKapazitaet,
   kapazitaetsFilter,
   zeitOptionen,
-} from "@/lib/mock-data"
+  type Konferenzraum,
+  type Standort,
+} from "@/lib/domain"
 import { formatDatumKurz, formatDatumLang, toIsoDatum } from "@/lib/format"
 import { parseISO } from "date-fns"
 import { de as deLocale } from "date-fns/locale"
 
-// Standard-Suchwerte (passen zu den Mock-Buchungen am 17.07.2026 in Köln)
+// Standard-Suchwerte (passen zu den Seed-Buchungen am 17.07.2026 in Köln)
 const DEFAULTS = {
   standort: "koeln",
   datum: "2026-07-17",
@@ -54,6 +55,38 @@ export function RaumsuchePage() {
 
   const zeitraumUngueltig = von >= bis
 
+  const [standorte, setStandorte] = useState<Standort[]>([])
+  const [raeume, setRaeume] = useState<Konferenzraum[]>([])
+  const [status, setStatus] = useState<"laden" | "fehler" | "fertig">("laden")
+
+  // Standorte einmalig laden (Dropdown + Namensauflösung).
+  useEffect(() => {
+    let aktiv = true
+    getStandorte()
+      .then((s) => aktiv && setStandorte(s))
+      .catch(() => {})
+    return () => {
+      aktiv = false
+    }
+  }, [])
+
+  // Verfügbare Räume bei jeder Änderung der Suchkriterien nachladen.
+  useEffect(() => {
+    if (zeitraumUngueltig) {
+      setRaeume([])
+      setStatus("fertig")
+      return
+    }
+    let aktiv = true
+    setStatus("laden")
+    getVerfuegbareRaeume(standortId, datum, von, bis)
+      .then((r) => aktiv && (setRaeume(r), setStatus("fertig")))
+      .catch(() => aktiv && setStatus("fehler"))
+    return () => {
+      aktiv = false
+    }
+  }, [standortId, datum, von, bis, zeitraumUngueltig])
+
   function update(
     next: Partial<{
       standort: string
@@ -67,12 +100,8 @@ export function RaumsuchePage() {
     setParams(merged, { replace: true })
   }
 
-  const standort = getStandort(standortId)
-  const raeume = zeitraumUngueltig
-    ? []
-    : getVerfuegbareRaeume(standortId, datum, von, bis).filter((r) =>
-        passtKapazitaet(r.kapazitaet, kapazitaet),
-      )
+  const standort = standorte.find((s) => s.id === standortId)
+  const gefundeneRaeume = raeume.filter((r) => passtKapazitaet(r.kapazitaet, kapazitaet))
 
   const standorteDe = standorte.filter((s) => s.land === "DE")
   const standorteCh = standorte.filter((s) => s.land === "CH")
@@ -95,7 +124,7 @@ export function RaumsuchePage() {
             <Select value={standortId} onValueChange={(v) => v && update({ standort: v })}>
               <SelectTrigger className="w-full">
                 <SelectValue>
-                  {() => getStandort(standortId)?.name ?? "Standort wählen"}
+                  {() => standort?.name ?? "Standort wählen"}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -210,15 +239,21 @@ export function RaumsuchePage() {
         <p className="text-sm text-destructive">
           Die Endzeit muss nach der Startzeit liegen.
         </p>
+      ) : status === "fehler" ? (
+        <p className="text-sm text-destructive">
+          Räume konnten nicht geladen werden. Läuft der Booking Service?
+        </p>
+      ) : status === "laden" ? (
+        <p className="text-sm text-muted-foreground">Verfügbare Räume werden gesucht …</p>
       ) : (
         <>
           <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{raeume.length}</span>{" "}
-            {raeume.length === 1 ? "verfügbarer Raum" : "verfügbare Räume"} in{" "}
+            <span className="font-medium text-foreground">{gefundeneRaeume.length}</span>{" "}
+            {gefundeneRaeume.length === 1 ? "verfügbarer Raum" : "verfügbare Räume"} in{" "}
             {standort?.name} · {formatDatumLang(datum)} · {von}–{bis} Uhr
           </p>
 
-          {raeume.length === 0 ? (
+          {gefundeneRaeume.length === 0 ? (
             <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-16 text-center">
               <SearchX className="size-8 text-muted-foreground" />
               <p className="font-medium">Keine verfügbaren Räume</p>
@@ -229,7 +264,7 @@ export function RaumsuchePage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {raeume.map((raum) => (
+              {gefundeneRaeume.map((raum) => (
                 <Card key={raum.id} className="flex flex-col">
                   <CardHeader>
                     <div className="flex items-start justify-between gap-2">
